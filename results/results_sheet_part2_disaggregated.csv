@@ -1,0 +1,21 @@
+Model,Breakdown dimension,Group,Definition / threshold,Precision@10,Recall@10,NDCG@10,Catalogue coverage,Seed(s),Notes
+Item-kNN,User activity,Low,<= 86 training ratings (median),0.2243,0.0602,0.2429,0.0594,none (deterministic),404 test users
+Item-kNN,User activity,High,> 224 training ratings (80th percentile),0.1958,0.0477,0.2078,0.0691,none (deterministic),406 test users
+Item-kNN,Item popularity,Popular,>= 358 training ratings (80th percentile),0.2183,0.0841,0.2425,0.4114,none (deterministic),1115 users and 734 movies in group
+Item-kNN,Item popularity,Long-tail,< 358 training ratings,0.0000,0.0000,0.0000,0.0037,none (deterministic),1060 users and 2966 movies in group
+BPR,User activity,Low,<= 86 training ratings (median),0.2273,0.0636,0.2444,0.0193,0 to 4,404 test users (mean over 5 seeds)
+BPR,User activity,High,> 224 training ratings (80th percentile),0.2226,0.0571,0.2353,0.0722,0 to 4,406 test users (mean over 5 seeds)
+BPR,Item popularity,Popular,>= 358 training ratings (80th percentile),0.2315,0.0938,0.2562,0.3643,0 to 4,1115 users and 734 movies in group (mean over 5 seeds)
+BPR,Item popularity,Long-tail,< 358 training ratings,0.0000,0.0000,0.0000,0.0007,0 to 4,1060 users and 2966 movies in group (mean over 5 seeds)
+ALS,User activity,Low,<= 86 training ratings (median),0.2431,0.0718,0.2692,0.0308,0 to 4,404 test users (mean over 5 seeds)
+ALS,User activity,High,> 224 training ratings (80th percentile),0.2341,0.0650,0.2536,0.0757,0 to 4,406 test users (mean over 5 seeds)
+ALS,Item popularity,Popular,>= 358 training ratings (80th percentile),0.2463,0.1056,0.2781,0.3929,0 to 4,1115 users and 734 movies in group (mean over 5 seeds)
+ALS,Item popularity,Long-tail,< 358 training ratings,0.0000,0.0000,0.0000,0.0013,0 to 4,1060 users and 2966 movies in group (mean over 5 seeds)
+User-kNN,User activity,Low,<= 86 training ratings (median),0.2364,0.0708,0.2604,0.0235,none (deterministic),404 test users
+User-kNN,User activity,High,> 224 training ratings (80th percentile),0.2340,0.0636,0.2475,0.0550,none (deterministic),406 test users
+User-kNN,Item popularity,Popular,>= 358 training ratings (80th percentile),0.2447,0.1072,0.2728,0.2929,none (deterministic),1115 users and 734 movies in group
+User-kNN,Item popularity,Long-tail,< 358 training ratings,0.0001,0.0000,0.0001,0.0003,none (deterministic),1060 users and 2966 movies in group
+Content-based,User activity,Low,<= 86 training ratings (median),0.0238,0.0058,0.0271,0.3734,none (deterministic),404 test users
+Content-based,User activity,High,> 224 training ratings (80th percentile),0.0286,0.0069,0.0292,0.2744,none (deterministic),406 test users
+Content-based,Item popularity,Popular,>= 358 training ratings (80th percentile),0.0186,0.0069,0.0210,0.6199,none (deterministic),1115 users and 734 movies in group
+Content-based,Item popularity,Long-tail,< 358 training ratings,0.0116,0.0063,0.0120,0.4289,none (deterministic),1060 users and 2966 movies in group

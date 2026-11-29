@@ -20,6 +20,7 @@ from rec_system.metrics import relevant_items
 from rec_system.metrics_check import check_against_sklearn, check_slide_8
 from rec_system.models.baseline import item_knn, most_popular
 from rec_system.models.registry import MODELS
+from rec_system.reranking.sweep import mmr_sweep, plot_frontier, summarise_sweep
 from rec_system.split import split_ratings
 from rec_system.tuning.hyperparameter_optimization import tune_item_knn
 from rec_system.tuning.tune import (
@@ -137,21 +138,70 @@ def run_part2(train, validation, test, movies, n_catalogue_items, results_dir):
     print(sparsity.round(4).to_string(index=False))
 
 
+def run_part3(train, validation, test, movies, catalogue, results_dir, figures_dir):
+    """Track A: MMR re-ranking on top of ALS, swept over lambda (Lecture 5.1)."""
+    als_params = json.loads((results_dir / "part2_best_params.json").read_text())["als"]
+    final_train = pd.concat([train, validation], ignore_index=True)
+    known_validation = validation[validation["user_id"].isin(train["user_id"])]
+
+    # Validation: fitted on train, for choosing an operating point
+    val_runs = mmr_sweep(
+        als_params,
+        train,
+        build_user_item_matrix(train),
+        known_validation,
+        movies,
+        catalogue,
+    )
+    val_summary = summarise_sweep(val_runs)
+    val_summary.to_csv(results_dir / "part3_mmr_sweep_validation.csv", index=False)
+
+    # Test: fitted on train + validation, reported in the Results Sheet
+    test_runs = mmr_sweep(
+        als_params,
+        final_train,
+        build_user_item_matrix(final_train),
+        test,
+        movies,
+        catalogue,
+    )
+    test_runs.to_csv(results_dir / "part3_mmr_sweep_test_runs.csv", index=False)
+    test_summary = summarise_sweep(test_runs)
+    test_summary.to_csv(results_dir / "part3_mmr_sweep_test.csv", index=False)
+    plot_frontier(test_summary, figures_dir / "part3_mmr_frontier.png")
+
+    print("\nPart 3 (Track A) MMR sweep on test, mean over seeds:")
+    print(test_summary.round(4).to_string(index=False))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--data-dir", type=Path, required=True, help="Path to the ml-1m folder"
     )
+    parser.add_argument(
+        "--only-part3",
+        action="store_true",
+        help="Skip Parts 1-2 and reuse results/part2_best_params.json",
+    )
     args = parser.parse_args()
 
     results_dir = REPO_ROOT / "results"
-    run_eda(args.data_dir, results_dir, REPO_ROOT / "reports" / "figures")
+    figures_dir = REPO_ROOT / "reports" / "figures"
 
     # Load and split data
     ratings = load_ratings(args.data_dir)
+    movies = load_movies(args.data_dir)
     n_catalogue_items = ratings["item_id"].nunique()
+    catalogue = ratings["item_id"].unique()
 
     train, validation, test = split_ratings(ratings)
+
+    if args.only_part3:
+        run_part3(train, validation, test, movies, catalogue, results_dir, figures_dir)
+        return
+
+    run_eda(args.data_dir, results_dir, figures_dir)
 
     train_matrix = build_user_item_matrix(train)
 
@@ -214,8 +264,8 @@ def main() -> None:
         f"Metrics check against scikit-learn on {len(sklearn_check)} test users: "
         f"largest NDCG@10 difference {max_gap:.2e}"
     )
-    movies = load_movies(args.data_dir)
     run_part2(train, validation, test, movies, n_catalogue_items, results_dir)
+    run_part3(train, validation, test, movies, catalogue, results_dir, figures_dir)
 
 
 if __name__ == "__main__":
